@@ -71,8 +71,17 @@ client.on(Events.InteractionCreate, async (interaction) => {
         }
 
         try {
-            await command.autocomplete(interaction);
+        await command.autocomplete(interaction);
         } catch (error) {
+            const ageMs = Date.now() - interaction.createdTimestamp;
+
+            if (error?.code === 10062) {
+                if (ageMs > 2500) {
+                    console.warn(`⚠️ Slow autocomplete timeout in /${interaction.commandName} (${ageMs}ms)`);
+                }
+                return;
+            }
+
             console.error(`❌ Autocomplete error in /${interaction.commandName}:`, error);
         }
         return;
